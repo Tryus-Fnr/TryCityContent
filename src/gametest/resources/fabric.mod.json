@@ -9,7 +9,9 @@
 			"de.leon.trycity.test.IrisOutlineTest",
 			"de.leon.trycity.test.MobBehaviorTest",
 			"de.leon.trycity.test.CameraGuardTest",
-			"de.leon.trycity.test.CameraLoadTest"
+			"de.leon.trycity.test.CameraLoadTest",
+			"de.leon.trycity.test.FrostFpsTest",
+			"de.leon.trycity.test.MondFensterTest"
 		]
 	},
 	"depends": {
