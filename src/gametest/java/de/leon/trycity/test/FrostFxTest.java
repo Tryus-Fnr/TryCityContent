@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
@@ -18,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -56,7 +59,20 @@ public class FrostFxTest implements FabricClientGameTest {
         befehl(context, "fn gott " + ich);
         befehl(context, "fn halten");
         befehl(context, "fn start");
-        context.waitTicks(20 * 4);
+        context.waitTicks(20 * 6);
+        // ── 0. Dunkelheit vor dem Strom (Leon 02.12.2026: „da soll nix funkeln … keine punkte … einfach nur dunkel“):
+        // Bilder neu und mit den Shadern aus dem letzten Commit des Packs (fps_alt, legt fps_lauf.py an)
+        boolean alt = java.nio.file.Files.isDirectory(java.nio.file.Path.of("resourcepacks", "fps_alt"));
+        // Die Pünktchen saßen nur im dichten Nebel (ab ~12 Blöcken): darum quer durch die Montagehalle (Fabrik 2:
+        // x 13..37, z -28..-4) schauen, aus der Ecke bei der Anlieferung
+        befehl(context, "tp @s 14.5 100 -4.5");
+        context.waitTicks(40);
+        dunkelBilder(context, "neu", -110f, -135f, -160f);
+        if (alt) {
+            waehlen(context, "file/fps_alt");
+            dunkelBilder(context, "vorher", -110f, -135f, -160f);
+            waehlen(context, null);
+        }
         befehl(context, "fn strom");
         befehl(context, "effect give @s minecraft:night_vision infinite 0 true");
         context.waitTicks(20 * 2);
@@ -153,10 +169,80 @@ public class FrostFxTest implements FabricClientGameTest {
             context.waitTicks(20);
         }
 
+        // ── 3. GPU-Zeit des Kampfrauschs (Leon 02.12.2026: „die feuer animation frisst sehr die FPS“): je Bild getrennt,
+        // ob gerade einer angefeuert ist (dann läuft die Kette) oder keiner; neu gegen die Shader aus dem letzten Commit.
+        // Zweimal im Wechsel, damit Ausreißer nicht eine Variante allein treffen.
+        Map<String, List<double[]>> mess = new java.util.LinkedHashMap<>();
+        for (int runde = 0; runde < 2; runde++) {
+            rauschMessen(context, "neu", mess);
+            if (alt) {
+                waehlen(context, "file/fps_alt");
+                rauschMessen(context, "vorher", mess);
+                waehlen(context, null);
+            }
+        }
+        System.out.println(P + "──────── Kampfrausch (Median je Bild; CPU = Bildzeit ohne Present, GPU = Auslastung x Bildabstand) ────────");
+        for (Map.Entry<String, List<double[]>> e : mess.entrySet()) {
+            List<double[]> l = e.getValue();
+            System.out.printf(Locale.ROOT, "%s%-20s %4d Bilder  CPU %6.2f ms  GPU %6.2f ms%n", P, e.getKey(), l.size(),
+                    median(l, 0), median(l, 1));
+        }
+
         context.runOnClient(client -> client.disconnectFromWorld(Component.literal("FX-Test fertig")));
         context.waitFor(client -> client.level == null, 20 * 30);
         context.runOnClient(client -> client.setScreen(new TitleScreen()));
         context.waitTicks(5);
+    }
+
+    /** Je Blickrichtung ein Bild, leicht nach unten, wie im Dunkel vor dem Strom. */
+    private static void dunkelBilder(ClientGameTestContext context, String was, float... richtungen) {
+        for (float yaw : richtungen) {
+            context.runOnClient(client -> {
+                client.player.setYRot(yaw);
+                client.player.setXRot(15f);
+                client.player.yRotO = yaw;
+                client.player.xRotO = 15f;
+            });
+            context.waitTicks(4);
+            bild(context, "fx_dunkel_" + was + "_" + (int) yaw);
+        }
+    }
+
+    /**
+     * Bildzeit und GPU-Zeit Bild für Bild, Blick auf den nächsten Angefeuerten, bis 80 Bilder mit Angefeuerten da sind
+     * (höchstens 45 s). Die Angefeuerten wechseln: 6 s Wirkung, danach Pause.
+     */
+    private static void rauschMessen(ClientGameTestContext context, String was, Map<String, List<double[]>> mess) {
+        context.runOnClient(client -> client.debugEntries.setStatus(DebugScreenEntries.GPU_UTILIZATION, DebugScreenEntryStatus.ALWAYS_ON));
+        context.waitTicks(20);
+        List<double[]> an = mess.computeIfAbsent(was + ", angefeuert", k -> new ArrayList<>());
+        List<double[]> aus = mess.computeIfAbsent(was + ", keiner", k -> new ArrayList<>());
+        int schon = an.size();
+        Vec3 blick = null;
+        for (int t = 0; t < 20 * 45 && an.size() - schon < 80; t++) {
+            List<Vec3> jetzt = context.computeOnClient(FrostFxTest::angefeuert);
+            if (!jetzt.isEmpty()) {
+                Vec3 ich = context.computeOnClient(client -> client.player.position());
+                blick = jetzt.stream().min(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(ich))).orElseThrow();
+            }
+            if (blick != null) {
+                Vec3 z = blick;
+                context.runOnClient(client -> schaue(client, z));
+            }
+            long t0 = System.nanoTime();
+            context.waitTicks(1);
+            double wand = (System.nanoTime() - t0) / 1e6;
+            double cpu = context.computeOnClient(Minecraft::getFrameTimeNs) / 1e6;
+            double gpu = context.computeOnClient(Minecraft::getGpuUtilization) / 100.0 * wand;
+            (jetzt.isEmpty() ? aus : an).add(new double[]{cpu, gpu});
+        }
+        System.out.println(P + was + ": " + (an.size() - schon) + " Bilder mit Angefeuerten gemessen");
+    }
+
+    private static double median(List<double[]> l, int i) {
+        if (l.isEmpty()) return Double.NaN;
+        double[] w = l.stream().mapToDouble(a -> a[i]).sorted().toArray();
+        return w[w.length / 2];
     }
 
     private static void befehl(ClientGameTestContext context, String c) {
