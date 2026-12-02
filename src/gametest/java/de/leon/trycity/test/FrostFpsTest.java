@@ -67,17 +67,18 @@ public class FrostFpsTest implements FabricClientGameTest {
 
         Map<String, double[]> erg = new java.util.LinkedHashMap<>();
         boolean alt = Files.isDirectory(packs.resolve("fps_alt"));
-        // „vorher“ = alte Shader (fps_alt) und Displays ohne Culling-Box (Breite/Höhe 0, im Client gesetzt)
+        // „vorher“ = die Shader aus dem letzten Commit des Packs (fps_alt, fps_lauf.py), sonst alles gleich. Die
+        // Culling-Box ist seit dem 02.12. drin und läuft als eigene Variante mit (Breite/Höhe 0, im Client gesetzt).
         // zweimal im Wechsel, damit Ausreißer nicht eine Variante allein treffen
         for (int runde = 0; runde < 2; runde++) {
             erg.merge("Warteraum neu", messe(context, "Warteraum, neu"), FrostFpsTest::summe);
-            culling(context, false);
-            erg.merge("  ohne Culling-Box", messe(context, "Warteraum, neu, ohne Culling-Box"), FrostFpsTest::summe);
             if (alt) {
                 waehlen(context, List.of("file/fps_alt"));
-                erg.merge("Warteraum vorher", messe(context, "Warteraum, vorher (alte Shader, ohne Box)"), FrostFpsTest::summe);
+                erg.merge("Warteraum vorher", messe(context, "Warteraum, vorher (alte Shader)"), FrostFpsTest::summe);
                 waehlen(context, List.of());
             }
+            culling(context, false);
+            erg.merge("  ohne Culling-Box", messe(context, "Warteraum, neu, ohne Culling-Box"), FrostFpsTest::summe);
             culling(context, true);
             waehlen(context, List.of("file/fps_ohne_kette"));
             erg.merge("  ohne Post-Kette", messe(context, "Warteraum, neu, ohne Post-Kette"), FrostFpsTest::summe);
@@ -98,11 +99,9 @@ public class FrostFpsTest implements FabricClientGameTest {
         for (int runde = 0; runde < 2; runde++) {
             erg.merge("Runde neu", messe(context, "Runde (Dunkelheit), neu"), FrostFpsTest::summe);
             if (alt) {
-                culling(context, false);
                 waehlen(context, List.of("file/fps_alt"));
-                erg.merge("Runde vorher", messe(context, "Runde, vorher (alte Shader, ohne Box)"), FrostFpsTest::summe);
+                erg.merge("Runde vorher", messe(context, "Runde, vorher (alte Shader)"), FrostFpsTest::summe);
                 waehlen(context, List.of());
-                culling(context, true);
             }
         }
         int weg = context.computeOnClient(FrostFpsTest::displaysWeg);
