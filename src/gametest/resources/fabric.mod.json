@@ -11,6 +11,7 @@
 			"de.leon.trycity.test.CameraGuardTest",
 			"de.leon.trycity.test.CameraLoadTest",
 			"de.leon.trycity.test.FrostFpsTest",
+			"de.leon.trycity.test.FrostFxTest",
 			"de.leon.trycity.test.MondFensterTest",
 			"de.leon.trycity.test.MaschineTest"
 		]
