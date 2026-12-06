@@ -4,7 +4,9 @@ import com.llamalad7.mixinextras.sugar.Local;
 import de.leon.trycity.morph.MorphClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import de.leon.trycity.morph.RigRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
@@ -40,6 +42,12 @@ abstract class InventoryScreenMixin {
         // Kein Namensschild im Inventar – Vanilla zeigt dort auch keins
         state.nameTag = null;
         state.scoreText = null;
+        // Figur aus Teilen (Frostnacht-Gegner: Ständer so groß wie die Figur): Vanilla zeichnet danach mit
+        // Scale 1 und teilt die Box durch den Scale – die Teile hängen aber immer ungestreckt dran. Mit 1
+        // bleibt die Box die echte Größe der Figur, die Mitte sitzt richtig (sonst ragt ein großer oben raus).
+        if (state instanceof LivingEntityRenderState living && state instanceof RigRenderState rig && rig.trycity$rig() != null) {
+            living.scale = 1.0F;
+        }
         cir.setReturnValue(state);
     }
 

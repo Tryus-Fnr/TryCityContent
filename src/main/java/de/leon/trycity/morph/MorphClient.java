@@ -124,14 +124,14 @@ public final class MorphClient {
     }
 
     /**
-     * Die Teile einer Verwandlung aus Teilen ({@link RigLook}) für dieses Bild – nur für die
+     * Die Teile einer Verwandlung aus Teilen ({@link RigLook}, {@link FigurLook}) für dieses Bild – nur für die
      * eigene Figur, sonst null. Aus {@code ArmorStandRendererMixin} beim Vorbereiten des
      * Zeichenstands (Welt und Inventar).
      */
     public static @Nullable RigParts rigParts(Entity entity, float partialTick) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (state == null || player == null || entity != figur || !(look() instanceof RigLook rig)) return null;
-        return rig.parts(player, entity, partialTick);
+        if (state == null || player == null || entity != figur) return null;
+        return look().parts(player, entity, partialTick);
     }
 
     /** Die Angriffstaste (ClientPreAttackCallback) – für Aussehen mit eigenem Schlag. */

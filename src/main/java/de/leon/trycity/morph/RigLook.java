@@ -123,7 +123,8 @@ final class RigLook implements MorphLook {
     }
 
     /** Die Teile für dieses Bild – null, wenn man nichts sehen soll (unsichtbar, Rig kaputt). */
-    @Nullable RigParts parts(LocalPlayer player, Entity figure, float partialTick) {
+    @Override
+    public @Nullable RigParts parts(LocalPlayer player, Entity figure, float partialTick) {
         MorphRig r = rig();
         if (r == null || player.isInvisible()) return null;
         motion.pose(r, pose, scratch, partialTick);

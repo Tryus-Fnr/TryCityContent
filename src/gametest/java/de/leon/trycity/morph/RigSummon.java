@@ -68,6 +68,46 @@ public final class RigSummon {
         return out.append("]}").toString();
     }
 
+    /**
+     * Ein Frostnacht-Gegner ({@link FigurLook}) so, wie ein Zuschauer ihn vom Server bekommt
+     * (TryusCloudGlobalServer {@code MorphModel} mit {@code MorphGestell.Figur}): je Teil ein
+     * ItemDisplay mit dem {@code item_model} der Figur, Größe je Achse.
+     *
+     * @param id   Figur ({@code wichtel})
+     * @param anim Animation, z. B. {@code idle}, {@code walk}, {@code stampfen}
+     * @param time Sekunden in die Animation
+     */
+    public static String figur(String id, String anim, double time, float yaw, String at) throws IOException {
+        FigurBilder f = FigurBilder.load("/assets/trycity/morph/figuren/" + id + ".json");
+        FigurBilder.Anim a = f.anim(anim);
+        if (a == null) throw new IllegalArgumentException(id + ": keine Animation " + anim);
+        float[][] pose = f.leer();
+        FigurBilder.pose(a, time * 20, pose);
+        Quaternionf heading = new Quaternionf().rotateY((float) Math.toRadians(-yaw));
+
+        StringBuilder out = new StringBuilder("summon armor_stand ").append(at)
+                .append(" {Invisible:1b,NoBasePlate:1b,Rotation:[").append(f(yaw)).append(",0f],Passengers:[");
+        for (int i = 0; i < pose.length; i++) {
+            float[] p = pose[i];
+            Vector3f t = heading.transform(new Vector3f(p[0], p[1], p[2]));
+            t.y -= ATTACH_Y;
+            Quaternionf r = new Quaternionf(heading).mul(new Quaternionf(p[3], p[4], p[5], p[6]));
+            if (i > 0) out.append(',');
+            out.append("{id:\"minecraft:item_display\",item:{id:\"minecraft:paper\",count:1,components:{")
+                    .append("\"minecraft:item_model\":\"").append(f.modelle[i]).append("\"}},")
+                    .append("transformation:{translation:[").append(f(t.x)).append(',').append(f(t.y)).append(',').append(f(t.z))
+                    .append("],left_rotation:[").append(f(r.x)).append(',').append(f(r.y)).append(',').append(f(r.z)).append(',').append(f(r.w))
+                    .append("],scale:[").append(f(p[7])).append(',').append(f(p[8])).append(',').append(f(p[9]))
+                    .append("],right_rotation:[0f,0f,0f,1f]}}");
+        }
+        return out.append("]}").toString();
+    }
+
+    /** Größe einer Frostnacht-Figur in Blöcken. */
+    public static float hoehe(String id) throws IOException {
+        return FigurBilder.load("/assets/trycity/morph/figuren/" + id + ".json").hoehe;
+    }
+
     private static String f(float v) {
         return String.format(Locale.ROOT, "%.5ff", v);
     }

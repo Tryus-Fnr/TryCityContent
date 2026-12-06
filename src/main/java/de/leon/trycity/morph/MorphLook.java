@@ -56,8 +56,17 @@ public interface MorphLook {
     default void special(long millis) {}
 
     /**
+     * Die Teile einer Verwandlung aus Teilen ({@link RigLook}, {@link FigurLook}) für dieses
+     * Bild, gezeichnet am unsichtbaren Rüstungsständer – null = keine (alle anderen Aussehen).
+     */
+    default @Nullable RigParts parts(LocalPlayer player, Entity figure, float partialTick) {
+        return null;
+    }
+
+    /**
      * Bleiben Hitbox und Augen die des Spielers? Für Aussehen, die der Server nicht
-     * verkleinert und deren Modell auf Spieler-Augenhöhe gebaut ist ({@link RigLook}) –
+     * verkleinert und deren Modell auf Spieler-Augenhöhe gebaut ist ({@link RigLook}), oder
+     * deren Größe der Server schon am Spieler einstellt ({@link FigurLook}) –
      * sonst nähme {@link MorphClient#dimensions} die Maße der Figur.
      */
     default boolean keepsPlayerSize() {

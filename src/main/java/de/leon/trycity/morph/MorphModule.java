@@ -33,6 +33,7 @@ public final class MorphModule implements ContentModule {
         MorphLooks.register(GhostLook.ID, new GhostLook());
         MorphLooks.register(RigLook.TRIPPELT, new RigLook("trippelt"));
         MorphLooks.register(RigLook.SKIBIDI, new RigLook("skibidi"));
+        FigurLook.registerAll();
 
         TryCityChannel.listen("morph", MorphClient::apply);
         TryCityChannel.listen("morph_event", MorphClient::event);

@@ -180,7 +180,7 @@ public class IrisOutlineTest implements FabricClientGameTest {
     }
 
     /** Ereignis wie vom Server ({@code MorphManager.sendModEvent}) im Kanal trycity:morph_event. */
-    private static void event(TestSingleplayerContext world, String json) {
+    static void event(TestSingleplayerContext world, String json) {
         send(world, "morph_event", json);
     }
 
