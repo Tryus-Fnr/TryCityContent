@@ -14,7 +14,8 @@
 			"de.leon.trycity.test.FrostFxTest",
 			"de.leon.trycity.test.MondFensterTest",
 			"de.leon.trycity.test.MaschineTest",
-			"de.leon.trycity.test.MorphFigurTest"
+			"de.leon.trycity.test.MorphFigurTest",
+			"de.leon.trycity.test.CupMenueTest"
 		]
 	},
 	"depends": {

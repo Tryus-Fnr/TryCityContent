@@ -89,6 +89,10 @@ loom {
         if (project.hasProperty("nur")) {
             vmArgs("-Dtrycity.test=" + project.property("nur"))
         }
+        // Fester Offline-Name für Tests am lokalen Netzwerk (Cup-Menü: -Pspielername=CupTest)
+        if (project.hasProperty("spielername")) {
+            programArgs("--username", project.property("spielername").toString())
+        }
     }
 }
 
