@@ -18,7 +18,8 @@
 			"de.leon.trycity.test.MorphFigurTest",
 			"de.leon.trycity.test.CupMenueTest",
 			"de.leon.trycity.test.WeltTextTest",
-			"de.leon.trycity.test.TextFxSchildTest"
+			"de.leon.trycity.test.TextFxSchildTest",
+			"de.leon.trycity.test.SlotFlackernTest"
 		]
 	},
 	"depends": {

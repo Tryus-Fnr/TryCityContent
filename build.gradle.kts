@@ -78,8 +78,8 @@ if (project.hasProperty("withIris")) {
 
 loom {
     runConfigs.all {
-        // prüft beim Start alle Mixin-Ziele
-        vmArgs("-Dtrycity.audit=true")
+        // prüft beim Start alle Mixin-Ziele (-PohneAudit: mit fremden Mods wie NoRisk bricht die Prüfung ab)
+        if (!project.hasProperty("ohneAudit")) vmArgs("-Dtrycity.audit=true")
         // Test der fertigen Datei für alle Versionen: Mod nur aus der gebündelten Jar laden
         // (./gradlew bundleJar, dann :<v>:runClientGameTest -PwithIris -Pbundletest)
         if (project.hasProperty("bundletest")) {
