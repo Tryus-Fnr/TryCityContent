@@ -77,8 +77,8 @@ public class IrisOutlineTest implements FabricClientGameTest {
             world.getServer().runCommand("summon pig ~5 ~ ~2 {Glowing:1b,NoAI:1b}");
             // Welt-Text läuft über den Text-Shader des Packs (fehlt er, ist das ganze Pack weg)
             world.getServer().runCommand("summon text_display ~4 ~1.6 ~-1.5 {text:\"TryCity Text\",billboard:\"center\"}");
-            // Text-Effekt aus dem Pack (Farbe #F8F85C = Regenbogen, include/_config.glsl)
-            world.getServer().runCommand("summon text_display ~4 ~1.3 ~-1.5 {text:{text:\"Regenbogen\",color:\"#F8F85C\"},billboard:\"center\"}");
+            // Text-Effekt aus dem Pack (Farbe #F8F8E0 = leuchtendes Gold, include/_config.glsl)
+            world.getServer().runCommand("summon text_display ~4 ~1.3 ~-1.5 {text:{text:\"Neon\",color:\"#F8F8E0\"},billboard:\"center\"}");
             context.runOnClient(client -> hideGui(client, true));
             context.waitTicks(40);
             shot(context, "1_ohne_shader");

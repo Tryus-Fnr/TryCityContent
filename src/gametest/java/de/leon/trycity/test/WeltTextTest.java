@@ -46,17 +46,16 @@ public class WeltTextTest implements FabricClientGameTest {
 
             String d = "summon text_display ~4 ~%s ~%s {billboard:\"center\",%s}";
             world.getServer().runCommand(String.format(d, "1.9", "-1.6", "text:\"Normaler Text\""));
-            world.getServer().runCommand(String.format(d, "1.6", "-1.6", "text:{text:\"Regenbogen\",color:\"#F8F85C\"}"));
-            world.getServer().runCommand(String.format(d, "1.3", "-1.6", "text:{text:\"Effekt 54\",color:\"#F8F854\"}"));
-            world.getServer().runCommand(String.format(d, "1.0", "-1.6", "text:{text:\"Effekt 70\",color:\"#F8F870\"}"));
-            world.getServer().runCommand(String.format(d, "0.7", "-1.6", "text:{text:\"Effekt 88\",color:\"#F8F888\"}"));
+            world.getServer().runCommand(String.format(d, "1.6", "-1.6", "text:{text:\"Schimmer\",color:\"#F8F8DC\"}"));
+            world.getServer().runCommand(String.format(d, "1.3", "-1.6", "text:{text:\"Neon\",color:\"#F8F8E0\"}"));
+            world.getServer().runCommand(String.format(d, "1.0", "-1.6", "text:{text:\"Blasses Rot\",color:\"#F8F8E4\"}"));
             world.getServer().runCommand(String.format(d, "1.9", "1.4", "text:\"Durchscheinend\",see_through:1b"));
             world.getServer().runCommand(String.format(d, "1.5", "1.4", "text:\"Mit Hintergrund\",background:-1442840576"));
             world.getServer().runCommand(String.format(d, "1.1", "1.4", "text:{text:\"Schatten\",color:\"gold\"},shadow:1b"));
             world.getServer().runCommand("setblock ~3 ~ ~ oak_sign[rotation=4]{front_text:{messages:[\"Schild\",\"zweite Zeile\",\"\",\"\"]}}");
             world.getServer().runCommand("summon armor_stand ~5 ~0.3 ~0.4 {CustomName:\"Namensschild\",CustomNameVisible:1b,Invisible:1b,NoGravity:1b}");
             world.getServer().runCommand("title @a times 0 1000000 0");
-            world.getServer().runCommand("title @a title {text:\"Titel Effekt\",color:\"#F8F85C\"}");
+            world.getServer().runCommand("title @a title {text:\"Titel Effekt\",color:\"#F8F8E0\"}");
             context.waitTicks(20);
             // Zeit anhalten: Effekte laufen nach GameTime, sonst wäre jedes Bild anders
             world.getServer().runCommand("tick freeze");
