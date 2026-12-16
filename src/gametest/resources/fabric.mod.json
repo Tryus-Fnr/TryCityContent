@@ -20,7 +20,8 @@
 			"de.leon.trycity.test.WeltTextTest",
 			"de.leon.trycity.test.TextFxSchildTest",
 			"de.leon.trycity.test.SlotFlackernTest",
-			"de.leon.trycity.test.TrollSzeneTest"
+			"de.leon.trycity.test.TrollSzeneTest",
+			"de.leon.trycity.test.FpsSichtTest"
 		]
 	},
 	"depends": {
