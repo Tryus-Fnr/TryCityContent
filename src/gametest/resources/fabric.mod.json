@@ -21,7 +21,8 @@
 			"de.leon.trycity.test.TextFxSchildTest",
 			"de.leon.trycity.test.SlotFlackernTest",
 			"de.leon.trycity.test.TrollSzeneTest",
-			"de.leon.trycity.test.FpsSichtTest"
+			"de.leon.trycity.test.FpsSichtTest",
+			"de.leon.trycity.test.DialogHoverTest"
 		]
 	},
 	"depends": {
